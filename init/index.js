@@ -16,7 +16,7 @@ async function main(){
 
 const initDB = async ()=>{
     await Listing.deleteMany({});
-    initData.data = initData.data.map((obj)=>({...obj,owner:'699898aab80828d788c79f7b'}));
+    initData.data = initData.data.map((obj)=>({...obj,owner:'6a1da3d6a4c02dfa7ab36bc1'}));
     await Listing.insertMany(initData.data);
     console.log("Database initialized with sample data");
 }

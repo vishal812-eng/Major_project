@@ -10,9 +10,8 @@ const listingSchema = new Schema({
     description: String,
     price: Number, 
     image:{
-        type: String,
-        default: "https://imgv3.fotor.com/images/gallery/cartoon-character-generated-by-Fotor-ai-art-creator.jpg",
-        set:(v)=>v===""?"https://imgv3.fotor.com/images/gallery/cartoon-character-generated-by-Fotor-ai-art-creator.jpg":v, 
+       url: String,
+       filename: String 
     },
     location: String,
     country: String,
@@ -26,6 +25,17 @@ const listingSchema = new Schema({
     owner: {
         type: Schema.Types.ObjectId,
         ref:'User'
+    },
+    geometry:{
+        type: {
+            type: String, // Don't do `{ location: { type: String } }`
+            enum: ['Point'], // 'location.type' must be 'Point'
+            required: true
+        },
+        coordinates: {
+            type: [Number],
+            required: true
+        }
     }
 });
 

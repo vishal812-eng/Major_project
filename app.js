@@ -1,3 +1,7 @@
+if(process.env.NODE_ENV !== "production"){
+    require('dotenv').config();
+};
+
 const express = require('express');
 const app = express();
 const mongoose = require('mongoose');
@@ -7,6 +11,7 @@ const ejsMate = require('ejs-mate');
 const wrapAsync = require('./utils/wrapAsync');
 const ExpressError = require('./utils/ExpressError');
 const session = require("express-session");
+const { MongoStore } = require('connect-mongo');
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
@@ -23,7 +28,8 @@ app.use(express.urlencoded({extended:true}));
 app.use(methodOverride('_method'));
 app.use(express.static(path.join(__dirname,'public')));
 
-const mongo_Url = 'mongodb://127.0.0.1:27017/wanderlust';
+// const mongo_Url = 'mongodb://127.0.0.1:27017/wanderlust';
+const dbUrl = process.env.ATLASDB_URL;
 
 main().then(()=>{
     console.log("Connected to MongoDB");
@@ -32,11 +38,25 @@ main().then(()=>{
 });
 
 async function main(){
-    await mongoose.connect(mongo_Url);
+    await mongoose.connect(dbUrl);
 }
 
+console.log(typeof MongoStore.create);
+const store = MongoStore.create({
+    mongoUrl:dbUrl,
+    crypto:{
+        secret:process.env.SECRET
+    },
+    touchAfter:24*60*60,
+});
+
+store.on("error",function(e){
+    console.log("Session Store Error",e);
+});
+
 const sessionOptions ={
-    secret:"mysupersecretcode",
+    store,
+    secret:process.env.SECRET,
     resave:false,
     saveUninitialized:true,
     cookie:{
@@ -46,9 +66,11 @@ const sessionOptions ={
     },
 };
 
-app.get('/',(req,res)=>{
-    res.send("Hello World");
-}); 
+// app.get('/',(req,res)=>{
+//     res.send("Hello World");
+// }); 
+
+
 
 app.use(session(sessionOptions));
 app.use(flash());
